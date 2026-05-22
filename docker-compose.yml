@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Primary DB Memory Layer (PostgreSQL)
+  postgres:
+    image: postgres:15-alpine
+    container_name: aros_production_db
+    restart: always
+    environment:
+      POSTGRES_USER: aros_admin
+      POSTGRES_PASSWORD: aros_secure_password_99
+      POSTGRES_DB: aros_production
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Event Bus Queue & Cache (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: aros_event_queue
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

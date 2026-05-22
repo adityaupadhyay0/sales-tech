@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AROS - Autonomous Revenue OS (Validation Sprint)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #020617;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen font-sans">
+
+    <!-- Navbar -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+                    A
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">AROS</h1>
+                    <p class="text-xs text-slate-500">Autonomous Revenue OS • Phase 0</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+                    Cognitive Engine Active
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Cols: Incoming approvals and actions -->
+        <div class="lg:col-span-2 space-y-6">
+            <h2 class="text-lg font-semibold tracking-wide text-slate-400 uppercase">Pending Outreach Reviews</h2>
+            
+            {% if not leads %}
+            <div class="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-12 text-center">
+                <div class="h-12 w-12 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400 text-xl font-bold">
+                    ✓
+                </div>
+                <h3 class="text-lg font-medium text-slate-200">Outbox is completely clear</h3>
+                <p class="text-sm text-slate-500 mt-1">Simulate an inbound lead webhook by executing the CLI post sync script.</p>
+            </div>
+            {% endif %}
+
+            {% for lead in leads %}
+            <div class="backdrop-blur-md bg-white/5 border {% if lead.status == 'PENDING' %}border-white/10{% elif lead.status == 'APPROVED' %}border-emerald-500/30{% else %}border-red-500/20{% endif %} rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5">
+                <!-- Lead Card Header -->
+                <div class="flex justify-between items-start mb-4 border-b border-white/5 pb-4">
+                    <div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-500/10 text-indigo-300 mb-2">
+                            HubSpot ID: {{ lead.hubspot_id }}
+                        </span>
+                        <h3 class="text-xl font-bold text-white">{{ lead.first_name }} {{ lead.last_name }}</h3>
+                        <p class="text-sm text-slate-400">{{ lead.job_title }} at <span class="text-indigo-400 font-semibold">{{ lead.company }}</span></p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ lead.email }}</p>
+                    </div>
+                    
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400 mb-1">AI Confidence</div>
+                        <span class="px-2.5 py-1 rounded-lg text-sm font-bold bg-white/10 border border-white/10 text-indigo-300">
+                            {{ lead.confidence_score }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- AI Draft Preview -->
+                <div class="space-y-4">
+                    <!-- Subject -->
+                    <div class="bg-slate-900/60 border border-white/5 rounded-xl p-3">
+                        <div class="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Subject</div>
+                        <div class="text-sm font-semibold text-slate-200">{{ lead.draft_subject }}</div>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="bg-slate-900/60 border border-white/5 rounded-xl p-4">
+                        <div class="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Body</div>
+                        <div class="text-sm text-slate-300 font-mono whitespace-pre-line leading-relaxed">{{ lead.draft_body }}</div>
+                    </div>
+
+                    <!-- AI Reasoning Trace -->
+                    <div class="bg-indigo-950/20 border border-indigo-500/10 rounded-xl p-4 text-xs">
+                        <div class="text-indigo-400 font-semibold uppercase tracking-wider mb-1 flex items-center">
+                            <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            AI Cognitive Reasoning Trace
+                        </div>
+                        <p class="text-slate-400 leading-relaxed">{{ lead.reasoning_trace }}</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Control Grid -->
+                <div class="mt-6 flex flex-wrap gap-4 items-center justify-between pt-4 border-t border-white/5">
+                    <!-- Status indicator -->
+                    <div>
+                        {% if lead.status == 'PENDING' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            Awaiting Approval
+                        </span>
+                        {% elif lead.status == 'APPROVED' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            Sent to Outbox
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+                            Rejected
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    {% if lead.status == 'PENDING' %}
+                    <div class="flex items-center space-x-3">
+                        <!-- Custom Edit Modal Trigger -->
+                        <button onclick="toggleEditModal('edit-form-{{ lead.id }}')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/10 transition-colors">
+                            Edit Draft
+                        </button>
+                        
+                        <!-- Reject -->
+                        <form action="/api/reject/{{ lead.id }}" method="POST" class="inline">
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors">
+                                Reject
+                            </button>
+                        </form>
+                        
+                        <!-- Approve & Dispatch -->
+                        <form action="/api/approve/{{ lead.id }}" method="POST" class="inline">
+                            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-lg shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5">
+                                Approve & Dispatch
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Custom Edit Modal Overlay (Hidden by Default) -->
+                <div id="edit-form-{{ lead.id }}" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-4">
+                        <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                            <h4 class="text-lg font-bold text-white">Manual Draft Correction</h4>
+                            <button onclick="toggleEditModal('edit-form-{{ lead.id }}')" class="text-slate-400 hover:text-white font-bold">✕</button>
+                        </div>
+                        
+                        <form action="/api/edit/{{ lead.id }}" method="POST" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Subject</label>
+                                <input type="text" name="subject" value="{{ lead.draft_subject }}" class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Body</label>
+                                <textarea name="body" rows="8" class="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 font-mono focus:outline-none focus:border-indigo-500">{{ lead.draft_body }}</textarea>
+                            </div>
+                            
+                            <div class="flex justify-end space-x-3 pt-2">
+                                <button type="button" onclick="toggleEditModal('edit-form-{{ lead.id }}')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-white/10 hover:bg-white/5 transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors">
+                                    Save Correction
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Right Col: System Stats and SMTP Outbox Logs -->
+        <div class="space-y-6">
+            <h2 class="text-lg font-semibold tracking-wide text-slate-400 uppercase">Operational Activity</h2>
+            
+            <!-- Outbox Logger Card -->
+            <div class="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-6">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center">
+                    <svg class="h-4 w-4 mr-2 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                    SMTP Dispatch logs
+                </h3>
+
+                <div class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                    {% if not outbox %}
+                    <p class="text-xs text-slate-500 italic">No outbox dispatches recorded in this lifecycle session.</p>
+                    {% endif %}
+
+                    {% for mail in outbox %}
+                    <div class="bg-slate-950/60 border border-white/5 rounded-xl p-3 space-y-1 hover:border-indigo-500/20 transition-all">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-semibold text-indigo-300">{{ mail.to }}</span>
+                            <span class="text-slate-500">{{ mail.timestamp.split('T')[1][:5] }}</span>
+                        </div>
+                        <div class="text-xs font-medium text-slate-200">{{ mail.subject }}</div>
+                        <p class="text-[10px] text-slate-400 truncate mt-1">{{ mail.body }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Simulation Helper Panel -->
+            <div class="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-6">
+                <h3 class="text-base font-bold text-white mb-3 flex items-center">
+                    <svg class="h-4 w-4 mr-2 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Simulation Controls
+                </h3>
+                <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                    Trigger an inbound webhook manually to simulate lead synchronization:
+                </p>
+                <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3 font-mono text-[10px] text-slate-300 break-all select-all">
+                    curl -X POST "http://localhost:8000/webhook/hubspot" <br>
+                    -H "Content-Type: application/json" <br>
+                    -d '{"contact_id":"hs-contact-9081","firstname":"Sarah","lastname":"Connor","email":"sarah@cyberdyne.io","company":"Cyberdyne Systems","jobtitle":"VP of Infrastructure"}'
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleEditModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
